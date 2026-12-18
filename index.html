@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JT Extractor — لوحة إدارة الاشتراكات</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #111827;
+      --input: #0f172a;
+      --border: #243044;
+      --blue: #2563eb;
+      --cyan: #38bdf8;
+      --green: #10b981;
+      --red: #dc2626;
+      --amber: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px; margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .badge {
+      background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; font-weight: 800;
+      width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    h1 { margin: 0; font-size: 21px; }
+    .sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0 0 14px; color: var(--cyan); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; background: var(--input); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 11px; font-size: 13px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--cyan); }
+    .btn {
+      background: #1e293b; color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px 15px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s;
+    }
+    .btn:hover { filter: brightness(1.15); }
+    .btn-primary { background: var(--blue); border-color: #3b82f6; color: #fff; }
+    .btn-green { background: var(--green); border-color: #34d399; color: #fff; }
+    .btn-red { background: var(--red); border-color: #ef4444; color: #fff; }
+    .btn-amber { background: #b45309; border-color: var(--amber); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+    .status {
+      margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 13px; display: none;
+      background: #0f172a; border: 1px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid #1e293b; }
+    th { color: var(--muted); font-weight: 600; background: #0f172a; }
+    .mono { font-family: Consolas, monospace; direction: ltr; display: inline-block; }
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    }
+    .pill-active { background: #064e3b; color: #34d399; }
+    .pill-off { background: #7f1d1d; color: #fca5a5; }
+    .pill-exp { background: #78350f; color: #fcd34d; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="badge">JT</div>
+        <div>
+          <h1>JT Extractor — لوحة إدارة الاشتراكات</h1>
+          <div class="sub">ربط مباشر مع GitHub: <span class="mono">ahmedsoliman4600-del / jt-licenses</span></div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" onclick="loadFromGitHub()">🔄 تحديث القائمة</button>
+      </div>
+    </div>
+
+    <!-- GitHub Connection Card -->
+    <div class="card">
+      <div class="card-title">1. إعدادات الاتصال بـ GitHub (تُحفظ في متصفحك فقط)</div>
+      <div class="grid">
+        <div>
+          <label>اسم حساب GitHub</label>
+          <input id="ghOwner" class="mono" value="ahmedsoliman4600-del" />
+        </div>
+        <div>
+          <label>اسم الريبو (Repository)</label>
+          <input id="ghRepo" class="mono" value="jt-licenses" />
+        </div>
+        <div>
+          <label>GitHub Personal Access Token (صلاحية repo)</label>
+          <input id="ghToken" type="password" class="mono" placeholder="ghp_xxxxxxxxxxxx" />
+        </div>
+        <div style="display:flex;align-items:end;gap:8px;">
+          <button class="btn btn-green" style="flex:1" onclick="saveConfigAndLoad()">💾 حفظ واتصال</button>
+        </div>
+      </div>
+      <div id="statusBox" class="status"></div>
+    </div>
+
+    <!-- Add New Subscriber Card -->
+    <div class="card">
+      <div class="card-title">2. تفعيل اشتراك جديد</div>
+      <div class="grid">
+        <div>
+          <label>اسم العميل</label>
+          <input id="newUser" placeholder="مثال: Mohamed" />
+        </div>
+        <div>
+          <label>HWID الجهاز (أو * لأي جهاز)</label>
+          <input id="newHwid" class="mono" placeholder="XXXX-XXXX-XXXX-XXXX" />
+        </div>
+        <div>
+          <label>مدة الاشتراك</label>
+          <select id="newDuration">
+            <option value="1">يوم واحد (1 Day)</option>
+            <option value="7">أسبوع (7 Days)</option>
+            <option value="30" selected>شهر (30 Days)</option>
+            <option value="90">3 شهور (90 Days)</option>
+            <option value="365">سنة (365 Days)</option>
+            <option value="LIFETIME">مدى الحياة (LIFETIME)</option>
+          </select>
+        </div>
+        <div>
+          <label>كود التفعيل (تلقائي أو مخصص)</label>
+          <div style="display:flex;gap:6px;">
+            <input id="newKey" class="mono" />
+            <button class="btn btn-sm" onclick="generateRandomKey()">🎲</button>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-green" onclick="addSubscriber()">➕ تفعيل وحفظ على GitHub</button>
+        <div style="flex:1;min-width:240px;">
+          <input id="announcementInput" placeholder="رسالة إعلان تظهر داخل البرنامج..." />
+        </div>
+        <button class="btn" onclick="saveAnnouncement()">📢 حفظ الإعلان</button>
+      </div>
+    </div>
+
+    <!-- Subscribers Table -->
+    <div class="card">
+      <div class="card-title">3. المشتركين الحاليين (<span id="subCount">0</span>)</div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>العميل</th>
+              <th>كود التفعيل</th>
+              <th>HWID</th>
+              <th>تاريخ الانتهاء</th>
+              <th>الحالة</th>
+              <th>التحكم</th>
+            </tr>
+          </thead>
+          <tbody id="subTableBody">
+            <tr><td colspan="6" style="text-align:center;color:var(--muted);">اضغط "حفظ واتصال" لعرض المشتركين</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentData = { appVersion: "2.0.0", announcement: "Welcome to JT Extractor!", licenses: [] };
+    let currentSha = null;
+
+    window.onload = () => {
+      document.getElementById('ghOwner').value = localStorage.getItem('jt_owner') || 'ahmedsoliman4600-del';
+      document.getElementById('ghRepo').value = localStorage.getItem('jt_repo') || 'jt-licenses';
+      document.getElementById('ghToken').value = localStorage.getItem('jt_token') || '';
+      generateRandomKey();
+      if (document.getElementById('ghToken').value) {
+        loadFromGitHub();
+      }
+    };
+
+    function showStatus(msg, isError = false) {
+      const box = document.getElementById('statusBox');
+      box.style.display = 'block';
+      box.style.borderColor = isError ? '#dc2626' : '#10b981';
+      box.style.color = isError ? '#fca5a5' : '#6ee7b7';
+      box.textContent = msg;
+    }
+
+    function generateRandomKey() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const part = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+      document.getElementById('newKey').value = `JT-${part()}-${part()}-${part()}`;
+    }
+
+    function saveConfigAndLoad() {
+      localStorage.setItem('jt_owner', document.getElementById('ghOwner').value.trim());
+      localStorage.setItem('jt_repo', document.getElementById('ghRepo').value.trim());
+      localStorage.setItem('jt_token', document.getElementById('ghToken').value.trim());
+      loadFromGitHub();
+    }
+
+    function getApiUrl() {
+      const owner = document.getElementById('ghOwner').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim();
+      return `https://api.github.com/repos/${owner}/${repo}/contents/licenses.json`;
+    }
+
+    async function loadFromGitHub() {
+      const token = document.getElementById('ghToken').value.trim();
+      try {
+        showStatus('جاري تحميل licenses.json من GitHub...');
+        const headers = { 'Accept': 'application/vnd.github+json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        const resp = await fetch(getApiUrl() + `?t=${Date.now()}`, { headers });
+        if (resp.status === 404) {
+          currentSha = null;
+          currentData = { appVersion: "2.0.0", announcement: "Welcome to JT Extractor!", licenses: [] };
+          renderTable();
+          showStatus('ملف licenses.json غير موجود بعد — أضف أول مشترك وسيتم إنشاؤه تلقائياً على GitHub!');
+          return;
+        }
+        if (!resp.ok) throw new Error(`HTTP ${resp.status} — تأكد من اسم الريبو والتوكن`);
+
+        const file = await resp.json();
+        currentSha = file.sha;
+        const decoded = new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\n/g, '')), c => c.charCodeAt(0)));
+        currentData = JSON.parse(decoded);
+        if (!Array.isArray(currentData.licenses)) currentData.licenses = [];
+        document.getElementById('announcementInput').value = currentData.announcement || '';
+        renderTable();
+        showStatus(`تم الاتصال بنجاح — عدد المشتركين: ${currentData.licenses.length}`);
+      } catch (err) {
+        showStatus(`خطأ في الاتصال: ${err.message}`, true);
+      }
+    }
+
+    async function pushToGitHub(commitMsg) {
+      const token = document.getElementById('ghToken').value.trim();
+      if (!token) {
+        showStatus('لازم تدخل GitHub Personal Access Token عشان تحفظ التعديلات!', true);
+        return false;
+      }
+      try {
+        showStatus('جاري الحفظ على GitHub...');
+        const jsonStr = JSON.stringify(currentData, null, 2);
+        const bytes = new TextEncoder().encode(jsonStr);
+        let bin = '';
+        bytes.forEach(b => bin += String.fromCharCode(b));
+        const b64 = btoa(bin);
+
+        const body = { message: commitMsg, content: b64 };
+        if (currentSha) body.sha = currentSha;
+
+        const resp = await fetch(getApiUrl(), {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+        if (!resp.ok) {
+          const e = await resp.json().catch(() => ({}));
+          throw new Error(e.message || `HTTP ${resp.status}`);
+        }
+        const res = await resp.json();
+        currentSha = res.content.sha;
+        renderTable();
+        showStatus(`تم الحفظ بنجاح على GitHub! (${commitMsg})`);
+        return true;
+      } catch (err) {
+        showStatus(`فشل الحفظ: ${err.message}`, true);
+        return false;
+      }
+    }
+
+    function calcExpiry(daysVal) {
+      if (daysVal === 'LIFETIME') return 'LIFETIME';
+      const d = new Date();
+      d.setDate(d.getDate() + parseInt(daysVal, 10));
+      return d.toISOString().slice(0, 10);
+    }
+
+    async function addSubscriber() {
+      const user = document.getElementById('newUser').value.trim() || 'Subscriber';
+      const hwid = document.getElementById('newHwid').value.trim() || '*';
+      const key = document.getElementById('newKey').value.trim();
+      const expires = calcExpiry(document.getElementById('newDuration').value);
+
+      if (!key) { showStatus('اكتب كود تفعيل أولاً', true); return; }
+      currentData.licenses.unshift({ key, hwid, user, expires, active: true });
+      const ok = await pushToGitHub(`Activate ${user} (${key})`);
+      if (ok) {
+        navigator.clipboard?.writeText(key).catch(() => {});
+        document.getElementById('newUser').value = '';
+        document.getElementById('newHwid').value = '';
+        generateRandomKey();
+      }
+    }
+
+    async function saveAnnouncement() {
+      currentData.announcement = document.getElementById('announcementInput').value.trim();
+      await pushToGitHub('Update announcement');
+    }
+
+    async function toggleActive(idx) {
+      currentData.licenses[idx].active = !currentData.licenses[idx].active;
+      await pushToGitHub(`Toggle ${currentData.licenses[idx].user}`);
+    }
+
+    async function extend30(idx) {
+      const item = currentData.licenses[idx];
+      let base = new Date();
+      if (item.expires && item.expires !== 'LIFETIME') {
+        const parsed = new Date(item.expires);
+        if (parsed > base) base = parsed;
+      }
+      base.setDate(base.getDate() + 30);
+      item.expires = base.toISOString().slice(0, 10);
+      item.active = true;
+      await pushToGitHub(`Extend ${item.user} +30d`);
+    }
+
+    async function deleteSub(idx) {
+      const name = currentData.licenses[idx].user;
+      if (!confirm(`متأكد من حذف اشتراك "${name}"؟`)) return;
+      currentData.licenses.splice(idx, 1);
+      await pushToGitHub(`Delete ${name}`);
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt);
+      showStatus(`تم نسخ الكود: ${txt}`);
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('subTableBody');
+      const list = currentData.licenses || [];
+      document.getElementById('subCount').textContent = list.length;
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا يوجد مشتركين حالياً</td></tr>';
+        return;
+      }
+
+      const today = new Date().toISOString().slice(0, 10);
+      tbody.innerHTML = list.map((l, i) => {
+        const expired = l.expires !== 'LIFETIME' && l.expires < today;
+        const pill = !l.active
+          ? '<span class="pill pill-off">موقوف</span>'
+          : (expired ? '<span class="pill pill-exp">منتهي</span>' : '<span class="pill pill-active">شغال</span>');
+        return `
+          <tr>
+            <td><strong>${l.user || '-'}</strong></td>
+            <td><span class="mono">${l.key}</span></td>
+            <td><span class="mono">${l.hwid || '*'}</span></td>
+            <td><span class="mono">${l.expires}</span></td>
+            <td>${pill}</td>
+            <td class="actions">
+              <button class="btn btn-sm" onclick="copyText('${l.key}')">📋 نسخ</button>
+              <button class="btn btn-sm btn-primary" onclick="extend30(${i})">+30 يوم</button>
+              <button class="btn btn-sm btn-amber" onclick="toggleActive(${i})">${l.active ? 'إيقاف' : 'تفعيل'}</button>
+              <button class="btn btn-sm btn-red" onclick="deleteSub(${i})">حذف</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

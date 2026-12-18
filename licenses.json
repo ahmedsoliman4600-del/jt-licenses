@@ -1,0 +1,20 @@
+{
+  "appVersion": "2.0.0",
+  "announcement": "Welcome to JT Extractor!",
+  "licenses": [
+    {
+      "key": "JT-ADMIN-LIFETIME",
+      "hwid": "*",
+      "user": "Ahmed Soliman (Owner)",
+      "expires": "LIFETIME",
+      "active": true
+    },
+    {
+      "key": "JT-2026-CLIENT-001",
+      "hwid": "PUT-CLIENT-HWID-HERE",
+      "user": "Client Name",
+      "expires": "2026-12-31",
+      "active": true
+    }
+  ]
+}
