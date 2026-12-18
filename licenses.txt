@@ -1,0 +1,2 @@
+JT EXTRACTOR LICENSES
+Type=Unlimited User=Ahmed StartDate=2026-12-18 Years=10 Months=0 Days=0 Hwid=6423-309F-8278-3C47
